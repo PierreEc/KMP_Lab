@@ -32,6 +32,7 @@ import fr.m2.pokequiz.resources.pseudo_error_blank
 import fr.m2.pokequiz.resources.pseudo_error_length
 import fr.m2.pokequiz.resources.quiz_title
 import fr.m2.pokequiz.ui.HomeScreen
+import fr.m2.pokequiz.ui.leaderboard.LeaderboardRow
 import fr.m2.pokequiz.ui.leaderboard.LeaderboardScreen
 import fr.m2.pokequiz.ui.pokedex.PokedexScreen
 import fr.m2.pokequiz.ui.pokedex.PokemonDetailScreen
@@ -135,8 +136,10 @@ fun App() {
                         },
                     )
                     is Screen.Leaderboard -> LeaderboardScreen(
-                        scores = ranking,
-                        highlightId = current.highlightId,
+                        rows = ranking.mapIndexed { index, score ->
+                            LeaderboardRow(index + 1, score, score.id == current.highlightId)
+                        },
+                        onBack = { screen = Screen.Home },
                     )
                 }
             }
