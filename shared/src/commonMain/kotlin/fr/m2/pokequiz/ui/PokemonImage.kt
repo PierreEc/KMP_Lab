@@ -30,9 +30,11 @@ fun PokemonImage(url: String, grayscale: Boolean, modifier: Modifier = Modifier)
         contentDescription = stringResource(
             if (grayscale) Res.string.mystery_pokemon else Res.string.pokemon_artwork,
         ),
-        colorFilter = ColorFilter.colorMatrix(
-            ColorMatrix().apply { setToSaturation(saturation) },
-        ),
+        colorFilter = if (saturation < 1f) {
+            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) })
+        } else {
+            null
+        },
         contentScale = ContentScale.Fit,
         modifier = modifier,
     )
