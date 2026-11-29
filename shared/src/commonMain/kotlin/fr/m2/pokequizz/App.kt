@@ -86,6 +86,7 @@ fun App() {
     PokeQuizTheme {
         val repository = remember { FakePokemonRepository() }
         var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+        var silhouette by remember { mutableStateOf(false) }
         val scores = remember { mutableStateListOf<Score>().apply { addAll(FakeScores.initial) } }
         val ranking by remember {
             derivedStateOf { scores.sortedWith(ScoreOrder).take(LEADERBOARD_SIZE) }
@@ -112,6 +113,8 @@ fun App() {
                         onPokedex = { screen = Screen.Pokedex },
                         onQuiz = { screen = Screen.Quiz },
                         onLeaderboard = { screen = Screen.Leaderboard() },
+                        silhouette = silhouette,
+                        onSilhouetteChange = { silhouette = it },
                     )
                     Screen.Pokedex -> PokedexRoute(
                         repository = repository,
@@ -124,6 +127,7 @@ fun App() {
                     )
                     Screen.Quiz -> QuizRoute(
                         repository = repository,
+                        silhouette = silhouette,
                         onSaved = { score ->
                             val saved = score.copy(id = (scores.maxOfOrNull { it.id } ?: 0L) + 1)
                             scores += saved
@@ -170,7 +174,7 @@ private sealed interface QuizPhase {
 }
 
 @Composable
-private fun QuizRoute(repository: PokemonRepository, onSaved: (Score) -> Unit) {
+private fun QuizRoute(repository: PokemonRepository, silhouette: Boolean, onSaved: (Score) -> Unit) {
     var engine by remember { mutableStateOf<QuizEngine?>(null) }
     var phase by remember { mutableStateOf<QuizPhase>(QuizPhase.Question) }
     var input by remember { mutableStateOf("") }
@@ -208,6 +212,7 @@ private fun QuizRoute(repository: PokemonRepository, onSaved: (Score) -> Unit) {
                     hintUsed = false
                     phase = QuizPhase.Reveal(result)
                 },
+                silhouette = silhouette,
             )
         }
         is QuizPhase.Reveal -> RevealContent(
